@@ -9,12 +9,17 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
-// Connect DB
+// Connect to MongoDB Atlas
 mongoose.connect(process.env.MONGO_URI)
   .then(() => console.log("MongoDB Connected"))
-  .catch(err => console.log(err));
+  .catch(err => console.log("DB Error:", err));
 
 app.use("/tasks", require("./routes/taskRoutes"));
+
+// Root route (optional)
+app.get("/", (req, res) => {
+  res.send("Task Manager Backend is Running 🚀");
+});
 
 const PORT = process.env.PORT || 5000;
 
