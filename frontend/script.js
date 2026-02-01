@@ -6,18 +6,23 @@ let currentPage = 1;
 const form = document.getElementById("taskForm");
 const list = document.getElementById("taskList");
 
+const titleInput = document.getElementById("title");
+const descInput = document.getElementById("desc");
+const statusSelect = document.getElementById("status");
+
 const prevBtn = document.getElementById("prevBtn");
 const nextBtn = document.getElementById("nextBtn");
 const pageInfo = document.getElementById("pageInfo");
+
 
 // ---------------- ADD TASK ----------------
 form.addEventListener("submit", async (e) => {
   e.preventDefault();
 
   const task = {
-    title: title.value,
-    description: desc.value,
-    status: status.value
+    title: titleInput.value,
+    description: descInput.value,
+    status: statusSelect.value
   };
 
   await fetch(API, {
@@ -30,11 +35,12 @@ form.addEventListener("submit", async (e) => {
 
   form.reset();
 
-  // Reload first page after adding
+  // Reload first page
   loadTasks(1);
 });
 
-// ---------------- LOAD TASKS (WITH PAGINATION) ----------------
+
+// ---------------- LOAD TASKS ----------------
 async function loadTasks(page = 1) {
 
   const res = await fetch(`${API}?page=${page}`);
@@ -65,7 +71,7 @@ async function loadTasks(page = 1) {
     `;
   });
 
-  // Update pagination
+  // Pagination
   currentPage = data.currentPage;
 
   pageInfo.innerText =
@@ -75,6 +81,7 @@ async function loadTasks(page = 1) {
   nextBtn.disabled = currentPage === data.totalPages;
 }
 
+
 // ---------------- DELETE TASK ----------------
 async function del(id) {
 
@@ -82,11 +89,11 @@ async function del(id) {
     method: "DELETE"
   });
 
-  // Reload current page
   loadTasks(currentPage);
 }
 
-// ---------------- PAGINATION BUTTONS ----------------
+
+// ---------------- PAGINATION ----------------
 prevBtn.addEventListener("click", () => {
   if (currentPage > 1) {
     loadTasks(currentPage - 1);
@@ -96,6 +103,7 @@ prevBtn.addEventListener("click", () => {
 nextBtn.addEventListener("click", () => {
   loadTasks(currentPage + 1);
 });
+
 
 // ---------------- INITIAL LOAD ----------------
 loadTasks(1);

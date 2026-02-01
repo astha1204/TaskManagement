@@ -1,10 +1,18 @@
 const mongoose = require("mongoose");
 
 const taskSchema = new mongoose.Schema({
-  title: String,
-  description: String,
+  title: {
+    type: String,
+    required: true
+  },
+
+  description: {
+    type: String
+  },
+
   status: {
     type: String,
+    enum: ["Pending", "In Progress", "Completed"],
     default: "Pending"
   }
 });

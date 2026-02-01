@@ -3,18 +3,33 @@ const Task = require("../models/Task");
 
 const router = express.Router();
 
-// Create
+// ---------------- CREATE TASK ----------------
 router.post("/", async (req, res) => {
-  const task = await Task.create(req.body);
-  res.json(task);
+  try {
+
+    const { title, description, status } = req.body;
+
+    const task = new Task({
+      title,
+      description,
+      status: status || "Pending"
+    });
+
+    await task.save();
+
+    res.json(task);
+
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
 });
 
-// Read All
-// Get Tasks with Pagination
+// ---------------- GET TASKS (PAGINATION) ----------------
 router.get("/", async (req, res) => {
   try {
+
     const page = parseInt(req.query.page) || 1;
-    const limit = 3; // 3 tasks per page
+    const limit = 3;
 
     const skip = (page - 1) * limit;
 
@@ -23,7 +38,7 @@ router.get("/", async (req, res) => {
     const tasks = await Task.find()
       .skip(skip)
       .limit(limit)
-      .sort({ _id: -1 }); // latest first
+      .sort({ _id: -1 });
 
     res.json({
       tasks,
@@ -36,21 +51,34 @@ router.get("/", async (req, res) => {
   }
 });
 
-
-// Update
+// ---------------- UPDATE TASK ----------------
 router.put("/:id", async (req, res) => {
-  const task = await Task.findByIdAndUpdate(
-    req.params.id,
-    req.body,
-    { new: true }
-  );
-  res.json(task);
+  try {
+
+    const task = await Task.findByIdAndUpdate(
+      req.params.id,
+      req.body,
+      { new: true }
+    );
+
+    res.json(task);
+
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
 });
 
-// Delete
+// ---------------- DELETE TASK ----------------
 router.delete("/:id", async (req, res) => {
-  await Task.findByIdAndDelete(req.params.id);
-  res.json({ message: "Deleted" });
+  try {
+
+    await Task.findByIdAndDelete(req.params.id);
+
+    res.json({ message: "Deleted" });
+
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
 });
 
 module.exports = router;
