@@ -1,4 +1,4 @@
-const API = "hhttps://taskmanagement-zuph.onrender.com/tasks";
+const API = "https://taskmanagement-zuph.onrender.com/tasks";
 
 let currentPage = 1;
 
